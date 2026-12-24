@@ -1,0 +1,26 @@
+ORBIT CLOUD – KOMPLETTES PROJEKT MIT NVIDIA-MODELLAUSWAHL
+
+1. ZIP entpacken.
+2. Öffne dein GitHub-Repository: https://github.com/fufy-yaaaaa/orbit-cloud
+3. Lade den INHALT des Ordners orbit-cloud hoch (nicht den äußeren Ordner als Unterordner).
+4. Bestätige den Commit. Bestehende Dateien dürfen dabei ersetzt werden.
+5. Netlify ist mit dem Repository verbunden und sollte danach automatisch neu deployen.
+6. In Netlify müssen diese Variablen vorhanden sein:
+   ADMIN_PASSWORD
+   SESSION_SECRET (mindestens 32 zufällige Zeichen)
+   NVIDIA_API_KEY
+   KAGGLEUI_BASE_URL (nur wenn KaggleUI eingerichtet ist)
+   KAGGLEUI_API_KEY (nur wenn KaggleUI eingerichtet ist)
+   KAGGLE_NOTEBOOK_URL (optional)
+7. NVIDIA_MODEL ist nicht mehr erforderlich. Die Auswahl erfolgt im Quick-AI-Dashboard.
+8. Nach dem Upload in Netlify einen neuen Deploy starten, falls kein automatischer Deploy beginnt.
+
+SICHERHEIT:
+- Keine echten API-Schlüssel oder Passwörter in GitHub hochladen.
+- Geheimnisse nur in Netlify unter Environment variables speichern.
+- Die NVIDIA-Liste wird dynamisch versucht abzurufen. Wenn das nicht möglich ist,
+  erscheint ein Fallback aus dem dokumentierten NVIDIA-Modellkatalog. Nicht jedes
+  Modell muss mit jedem API-Key verfügbar oder für Chat freigeschaltet sein.
+
+Projektname in Netlify: orbit-cloud-allin1
+GitHub-Repository: fufy-yaaaaa/orbit-cloud

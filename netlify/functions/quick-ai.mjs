@@ -1,0 +1,41 @@
+import { json, methodNotAllowed, readJson, requireAuth, safeError, timeoutSignal } from '../lib/_shared.mjs';
+
+export default async (request) => {
+  if (request.method !== 'POST') return methodNotAllowed(['POST']);
+  const denied = requireAuth(request);
+  if (denied) return denied;
+
+  const apiKey = process.env.NVIDIA_API_KEY;
+  if (!apiKey) return json({ error: 'not_configured', message: 'NVIDIA_API_KEY fehlt in den Netlify-Environment-Variablen.' }, 503);
+
+  let body;
+  try { body = await readJson(request, 200_000); }
+  catch (error) { return json({ error: error.message === 'request_too_large' ? 'request_too_large' : 'invalid_json' }, 400); }
+
+  if (!Array.isArray(body.messages) || body.messages.length === 0) return json({ error: 'messages_required' }, 400);
+  const messages = body.messages.slice(-30).filter((item) => item && ['user', 'assistant', 'system'].includes(item.role) && typeof item.content === 'string');
+  if (!messages.length) return json({ error: 'invalid_messages' }, 400);
+
+  const model = typeof body.model === 'string' && body.model.trim()
+    ? body.model.trim()
+    : (process.env.NVIDIA_MODEL || '').trim();
+  if (!model || model.length > 200) {
+    return json({ error: 'model_required', message: 'Bitte wähle zuerst ein NVIDIA-Modell aus.' }, 400);
+  }
+
+  try {
+    const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model, messages, temperature: 0.6, max_tokens: 2048, stream: false }),
+      signal: timeoutSignal(25_000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return json({ error: 'nvidia_error', message: data?.error?.message || `NVIDIA antwortet mit HTTP ${response.status}.`, model }, response.status >= 500 ? 502 : response.status);
+    }
+    return json({ model: data.model || model, choices: data.choices || [] });
+  } catch (error) {
+    return json({ error: 'upstream_unavailable', message: safeError(error) }, 502);
+  }
+};

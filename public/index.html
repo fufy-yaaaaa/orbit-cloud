@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Private KI- und Cloud-Arbeitsoberfläche">
+  <title>Orbit Cloud — AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main id="loginView" class="login-shell">
+    <section class="login-card glass">
+      <div class="brand brand-large"><span class="brand-mark">◈</span><span>ORBIT<span class="brand-muted"> CLOUD</span></span></div>
+      <div class="eyebrow">YOUR PRIVATE AI WORKSPACE</div>
+      <h1>Alles an einem<br><span class="gradient-text">Ort.</span></h1>
+      <p class="muted login-copy">Verbinde deine KI-Umgebung, starte Rechenjobs und verwalte deine Dateien über eine zentrale Oberfläche.</p>
+      <div class="server-strip"><span id="loginStatusDot" class="status-dot offline"></span><div><strong id="loginStatusText">Backend nicht verbunden</strong><small id="loginStatusSub">Die Website läuft im Netlify Backend.</small></div><button id="wakeLoginBtn" class="button button-quiet button-small" type="button">Status prüfen</button></div>
+      <form id="loginForm" class="login-form">
+        <label for="adminPassword">Admin-Passwort</label>
+        <div class="password-wrap"><input id="adminPassword" type="password" placeholder="Passwort eingeben" autocomplete="current-password" required><span class="lock-icon">⌑</span></div>
+        <button class="button button-primary button-full" type="submit">Einloggen <span>→</span></button>
+      </form>
+      <p id="loginNotice" class="notice" role="status">Melde dich mit dem Admin-Passwort an, das du als Netlify Environment Variable eingerichtet hast.</p>
+      <div class="login-foot"><span>◉ PRIVATE WORKSPACE</span><span>ZERO-BASE FRONTEND</span></div>
+    </section>
+    <aside class="login-aside"><div class="orbit-art"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-core">✳</div><span class="orbit-node node-a"></span><span class="orbit-node node-b"></span><span class="orbit-node node-c"></span></div><h2>One interface.<br><span class="gradient-text">Many possibilities.</span></h2><p class="muted">Quick AI für schnelle Antworten. Heavy AI für große Aufgaben. Cloud Drive für deine Dateien.</p><div class="feature-pills"><span>✦ NVIDIA NIM</span><span>⌘ KAGGLE</span><span>▣ TELEGRAM</span></div></aside>
+  </main>
+
+  <main id="appView" class="app-shell hidden">
+    <aside class="sidebar glass">
+      <a class="brand" href="#home" aria-label="Orbit Cloud Startseite"><span class="brand-mark">◈</span><span>ORBIT<span class="brand-muted"> CLOUD</span></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-tab="overview"><span>◫</span> Übersicht</button>
+        <button class="nav-item" data-tab="quick"><span>✦</span> Quick AI <em>NIM</em></button>
+        <button class="nav-item" data-tab="heavy"><span>⌘</span> Heavy AI <em>GPU</em></button>
+        <button class="nav-item" data-tab="drive"><span>▣</span> Cloud Drive</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="sidebar-status"><span id="sidebarDot" class="status-dot offline"></span><div><small>SERVER STATUS</small><strong id="sidebarStatus">Nicht verbunden</strong></div></div><button id="logoutBtn" class="logout-button" type="button">↪ Abmelden</button><div class="version-label">ORBIT CLOUD <span>v0.1.0</span></div></div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar"><div><div class="eyebrow" id="pageEyebrow">WORKSPACE / OVERVIEW</div><h1 id="pageTitle">Übersicht</h1></div><div class="topbar-right"><div class="connection-pill"><span id="topDot" class="status-dot offline"></span><span id="topStatus">Backend offline</span></div><div class="avatar">OC</div></div></header>
+      <div class="content-area">
+        <section class="tab-panel" id="tab-overview">
+          <div class="welcome-row"><div><div class="eyebrow">DEIN CONTROL CENTER</div><h2>Willkommen zurück<span class="gradient-text">.</span></h2><p class="muted">Deine KI- und Cloud-Tools an einem Ort.</p></div><button id="wakeDashboardBtn" class="button button-primary" type="button">↗ Server wecken</button></div>
+          <div class="metric-grid"><article class="metric-card glass"><div class="metric-top"><span>SERVER</span><span class="metric-icon">⌁</span></div><strong id="metricServer">Offline</strong><small>Verbindung zu Kaggle</small></article><article class="metric-card glass"><div class="metric-top"><span>QUICK AI</span><span class="metric-icon purple">✦</span></div><strong>Bereit</strong><small>NVIDIA NIM · API noch nicht verbunden</small></article><article class="metric-card glass"><div class="metric-top"><span>CLOUD DRIVE</span><span class="metric-icon blue">▣</span></div><strong id="metricFiles">0 Dateien</strong><small>Lokale Demo-Auswahl</small></article></div>
+          <div class="section-heading"><div><div class="eyebrow">SHORTCUTS</div><h3>Direkt loslegen</h3></div></div>
+          <div class="shortcut-grid"><button class="shortcut-card glass" data-go="quick"><span class="shortcut-symbol purple">✦</span><strong>Quick AI öffnen</strong><small>Schnelle Fragen und Coding</small><span class="shortcut-arrow">↗</span></button><button class="shortcut-card glass" data-go="heavy"><span class="shortcut-symbol blue">⌘</span><strong>Heavy AI öffnen</strong><small>Große Modelle auf Kaggle</small><span class="shortcut-arrow">↗</span></button><button class="shortcut-card glass" data-go="drive"><span class="shortcut-symbol green">▣</span><strong>Cloud Drive öffnen</strong><small>Dateien verwalten</small><span class="shortcut-arrow">↗</span></button></div>
+          <div class="info-banner"><span class="info-symbol">ⓘ</span><div><strong>Netlify Backend</strong><p>Quick AI und Heavy AI benötigen konfigurierte API-Secrets. Kaggle muss während der Nutzung als Notebook-Session laufen.</p></div></div>
+        </section>
+
+        <section class="tab-panel hidden" id="tab-quick">
+          <div class="mode-heading"><div><div class="eyebrow">MODE 01 / LOW LATENCY</div><h2>Quick <span class="gradient-text">AI</span></h2><p class="muted">Schnelle Aufgaben über die NVIDIA NIM API.</p></div><span class="mode-badge purple-badge">✦ NIM API</span></div>
+          <div class="chat-card glass"><div class="chat-header"><div class="model-avatar">✦</div><div><strong>NVIDIA NIM</strong><small id="quickModelStatus">Warte auf Backend-Konfiguration</small></div><span class="spacer"></span><div class="quick-model-picker"><label for="quickModelSelect">NVIDIA-MODELL</label><select id="quickModelSelect" aria-label="NVIDIA-Modell auswählen" disabled><option>Modelle werden geladen …</option></select></div><span class="status-tag">NOT CONNECTED</span></div><div id="quickMessages" class="messages"><div class="assistant-message"><span class="message-avatar">✦</span><div><strong>Orbit Assistant</strong><p>Hi! Hier wird später dein NVIDIA-NIM-Modell antworten. Verbinde zuerst den API-Zugang im Backend.</p></div></div></div><form id="quickChatForm" class="chat-composer"><textarea id="quickPrompt" rows="1" placeholder="Frag etwas oder beschreibe eine Coding-Aufgabe …" aria-label="Nachricht an Quick AI"></textarea><button class="send-button" type="submit" aria-label="Nachricht senden">↑</button></form><div class="composer-foot">ENTER ZUM SENDEN · SHIFT + ENTER FÜR NEUE ZEILE</div></div>
+        </section>
+
+        <section class="tab-panel hidden" id="tab-heavy">
+          <div class="mode-heading"><div><div class="eyebrow">MODE 02 / GPU COMPUTE</div><h2>Heavy <span class="gradient-text">AI</span></h2><p class="muted">Starte dein Kaggle-Notebook nur bei Bedarf.</p></div><span class="mode-badge blue-badge">⌘ KAGGLE GPU</span></div>
+          <div class="heavy-status glass"><div class="heavy-status-top"><div><div class="eyebrow">COMPUTE INSTANCE</div><h3 id="heavyStatusTitle">Notebook nicht verbunden</h3><p id="heavyStatusDescription" class="muted">Das Kaggle-Backend wurde noch nicht eingerichtet.</p></div><div class="big-status-icon">⌘</div></div><div class="progress-track"><span id="bootProgress"></span></div><div class="progress-label"><span id="heavyStatusLabel">OFFLINE</span><span id="heavyStatusHint">Warte auf Backend</span></div><div class="heavy-actions"><button id="startAiBtn" class="button button-primary" type="button">▶ KI starten</button><button id="stopAiBtn" class="button button-quiet" type="button" disabled>■ Stoppen</button></div></div>
+          <div class="busy-card glass"><div class="busy-icon">⌛</div><div class="busy-copy"><strong>KI aktuell belegt?</strong><p class="muted">Wenn die gemeinsame Instanz belegt ist, kannst du später dein eigenes Notebook verbinden.</p></div><span class="status-tag">QUEUE / BYO</span><label for="fallbackKey">Eigener Tunnel- oder Verbindungs-Key</label><div class="fallback-row"><input id="fallbackKey" type="password" placeholder="Wird erst mit Backend verwendet" autocomplete="off"><button id="fallbackConnectBtn" class="button button-secondary" type="button">Verbinden</button></div><small class="muted">Bitte hier noch keinen Schlüssel eingeben. Die sichere BYO-Verbindung folgt später.</small></div>
+          <div class="chat-card glass heavy-chat"><div class="chat-header"><div class="model-avatar blue-avatar">⌘</div><div><strong>Heavy AI Terminal</strong><small>Kaggle-Modell · noch nicht gestartet</small></div><span class="spacer"></span><span class="status-tag">OFFLINE</span></div><div id="heavyMessages" class="messages"><div class="empty-state"><span>⌘</span><strong>Dein Compute-Workspace wartet.</strong><p>Starte zuerst die KI-Instanz, sobald das Backend eingerichtet ist.</p></div></div><form id="heavyChatForm" class="chat-composer"><textarea id="heavyPrompt" rows="1" placeholder="Nachricht an Heavy AI …" aria-label="Nachricht an Heavy AI" disabled></textarea><button class="send-button" type="submit" disabled>↑</button></form></div>
+        </section>
+
+        <section class="tab-panel hidden" id="tab-drive">
+          <div class="mode-heading"><div><div class="eyebrow">STORAGE / FILES</div><h2>Cloud <span class="gradient-text">Drive</span></h2><p class="muted">Deine Projekte und Dateien an einem zentralen Ort.</p></div><span class="mode-badge green-badge">▣ TELEGRAM</span></div>
+          <div class="storage-banner glass"><div class="storage-icon">▣</div><div><strong>Telegram Storage</strong><p class="muted">Telegram MTProto-Bridge noch nicht eingerichtet. Dateiaktionen sind vorerst deaktiviert.</p></div><span class="status-tag">NOT CONNECTED</span></div>
+          <div class="file-toolbar"><div><h3>Meine Dateien</h3><p class="muted">Telegram-Integration noch nicht aktiviert</p></div><label class="button button-primary upload-button" for="fileInput">＋ Datei auswählen</label><input id="fileInput" type="file" multiple hidden></div>
+          <div class="file-table glass"><div class="file-table-head"><span>NAME</span><span>GRÖSSE</span><span>TYP</span><span>AKTION</span></div><div id="fileList"><div class="empty-files"><span>▱</span><strong>Noch keine Dateien</strong><p>Der Telegram-Speicher wird in einem späteren Modul verbunden.</p></div></div></div>
+          <p class="storage-disclaimer">Hinweis: Datei-Uploads sind deaktiviert, bis die sichere Telegram-MTProto-Bridge eingerichtet ist.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
