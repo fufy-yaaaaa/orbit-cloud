@@ -1,4 +1,5 @@
 import { json, methodNotAllowed, readJson, requireAuth, safeError, timeoutSignal } from '../lib/_shared.mjs';
+import { readVerifiedModels } from '../lib/nvidia-models.mjs';
 
 export default async (request) => {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
@@ -24,15 +25,41 @@ export default async (request) => {
   }
 
   try {
-    const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0.6, max_tokens: 2048, stream: false }),
-      signal: timeoutSignal(25_000)
-    });
+    const verified = await readVerifiedModels();
+    if (!verified || !verified.models.some((entry) => entry.id === model)) {
+      return json({
+        error: 'model_not_verified',
+        message: 'Dieses Modell wurde beim letzten täglichen NVIDIA-Check nicht als verwendbar bestätigt. Bitte wähle ein Modell aus der aktuellen Liste.'
+      }, 400);
+    }
+  } catch (error) {
+    console.error('Could not validate selected NVIDIA model:', error);
+    return json({ error: 'model_validation_unavailable', message: 'Die geprüfte NVIDIA-Modellliste ist momentan nicht verfügbar.' }, 503);
+  }
+
+  try {
+    const payload = JSON.stringify({ model, messages, temperature: 0.6, max_tokens: 2048, stream: false });
+    let response;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+          body: payload,
+          signal: timeoutSignal(25_000)
+        });
+      } catch (error) {
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+        continue;
+      }
+      if (![408, 425, 429, 500, 502, 503, 504].includes(response.status) || attempt === 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      return json({ error: 'nvidia_error', message: data?.error?.message || `NVIDIA antwortet mit HTTP ${response.status}.`, model }, response.status >= 500 ? 502 : response.status);
+      const status = response.status >= 500 ? 502 : response.status;
+      return json({ error: 'nvidia_error', message: data?.error?.message || `NVIDIA antwortet mit HTTP ${response.status}.`, model, retryable: [408, 425, 429, 500, 502, 503, 504].includes(response.status) }, status);
     }
     return json({ model: data.model || model, choices: data.choices || [] });
   } catch (error) {

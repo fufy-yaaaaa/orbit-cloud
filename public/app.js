@@ -10,6 +10,9 @@ const state = {
   files: [],
   nvidiaModels: [],
   selectedNvidiaModel: '',
+  selectedHeavyModel: '',
+  heavyModels: [],
+  heavyModelsLoaded: false,
   toastTimer: null
 };
 
@@ -54,6 +57,14 @@ function setServerStatus(status, detail = '') {
   $('#heavyStatusDescription').textContent = status?.heavyDetail || 'KaggleUI wurde noch nicht eingerichtet.';
   $('#heavyStatusLabel').textContent = heavyOnline ? 'ONLINE' : 'OFFLINE';
   $('#heavyStatusHint').textContent = heavyOnline ? 'API antwortet' : 'Notebook manuell starten';
+  $('#heavyPrompt').disabled = !heavyOnline;
+  $('#heavyChatForm button[type="submit"]').disabled = !heavyOnline;
+  $('#heavyModelStatus').textContent = heavyOnline ? 'KaggleUI API verbunden' : 'Kaggle-Modell · warte auf Verbindung';
+  if (!heavyOnline) {
+    state.heavyModelsLoaded = false;
+    $('#heavyModelSelect').disabled = true;
+    $('#heavyModelSelect').replaceChildren(new Option('Kaggle nicht verbunden', ''));
+  }
   $('#bootProgress').style.width = heavyOnline ? '100%' : '0%';
   const quickTag = $('#tab-quick .status-tag');
   if (quickTag) quickTag.textContent = status?.quickAi ? 'READY' : 'NOT CONFIGURED';
@@ -66,6 +77,7 @@ async function refreshStatus() {
     const status = await api('/api/status');
     state.status = status;
     setServerStatus(status);
+    if (status.heavyAi === 'online') loadHeavyModels();
     return status;
   } catch (error) {
     setServerStatus(null, 'Netlify Backend ist nicht erreichbar.');
@@ -81,7 +93,9 @@ async function loadNvidiaModels() {
   try {
     const result = await api('/api/models');
     const models = Array.isArray(result.models) ? result.models : [];
-    if (!models.length) throw new Error('NVIDIA hat keine verfügbaren Modelle zurückgegeben.');
+    if (!models.length) {
+      throw new Error(result.message || 'Noch keine NVIDIA-Modelle erfolgreich getestet. Die erste tägliche Prüfung muss einmal gestartet werden.');
+    }
 
     state.nvidiaModels = models;
     const savedModel = localStorage.getItem('orbit_nvidia_model') || '';
@@ -94,12 +108,48 @@ async function loadNvidiaModels() {
     select.value = selected.id;
     state.selectedNvidiaModel = selected.id;
     select.disabled = false;
-    $('#quickModelStatus').textContent = `${models.length} NVIDIA-Modelle geladen`;
+    const checkedLabel = result.checkedAt
+      ? new Date(result.checkedAt).toLocaleString('de-AT', { dateStyle: 'short', timeStyle: 'short' })
+      : 'Prüfzeit unbekannt';
+    $('#quickModelStatus').textContent = `${models.length} geprüfte Modelle · ${checkedLabel}${result.stale ? ' · Check überfällig' : ''}`;
   } catch (error) {
     select.replaceChildren(new Option('Modellliste nicht verfügbar', ''));
     select.disabled = true;
     $('#quickModelStatus').textContent = 'NVIDIA-Modellliste nicht verfügbar';
     toast(error.message || 'NVIDIA-Modellliste konnte nicht geladen werden.');
+  }
+}
+
+async function loadHeavyModels() {
+  const select = $('#heavyModelSelect');
+  if (!select || !state.authenticated || state.heavyModelsLoaded) return;
+  select.disabled = true;
+  select.replaceChildren(new Option('Modelle werden geladen …', ''));
+  try {
+    const result = await api('/api/heavy-ai');
+    const models = Array.isArray(result.models) ? result.models : [];
+    state.heavyModels = models;
+    select.replaceChildren();
+    if (!models.length) {
+      select.add(new Option('Standardmodell (qwen3:8b)', 'qwen3:8b'));
+      state.selectedHeavyModel = 'qwen3:8b';
+    } else {
+      for (const model of models) select.add(new Option(model.name || model.id, model.id));
+      const saved = localStorage.getItem('orbit_heavy_model') || '';
+      const chosen = models.find((model) => model.id === saved) || models[0];
+      select.value = chosen.id;
+      state.selectedHeavyModel = chosen.id;
+    }
+    select.disabled = false;
+    state.heavyModelsLoaded = true;
+    $('#heavyModelStatus').textContent = `${models.length || 1} verfügbares Modell${models.length === 1 ? '' : 'e'} · KaggleUI`;
+  } catch (error) {
+    select.replaceChildren(new Option('Standardmodell (qwen3:8b)', 'qwen3:8b'));
+    select.value = 'qwen3:8b';
+    state.selectedHeavyModel = 'qwen3:8b';
+    state.heavyModelsLoaded = true;
+    select.disabled = false;
+    $('#heavyModelStatus').textContent = 'Modellliste nicht abrufbar · Standardmodell';
   }
 }
 
@@ -177,7 +227,7 @@ async function sendChat(event, mode) {
     const endpoint = isQuick ? '/api/quick-ai' : '/api/heavy-ai';
     const data = await api(endpoint, {
       method: 'POST',
-      body: JSON.stringify({ messages: history, model: isQuick ? ($('#quickModelSelect')?.value || state.selectedNvidiaModel) : 'qwen3:8b' })
+      body: JSON.stringify({ messages: history, model: isQuick ? ($('#quickModelSelect')?.value || state.selectedNvidiaModel) : ($('#heavyModelSelect')?.value || state.selectedHeavyModel || 'qwen3:8b') })
     });
     const answer = extractAssistantText(data);
     history.push({ role: 'assistant', content: answer });
@@ -264,6 +314,11 @@ $('#heavyChatForm').addEventListener('submit', (event) => sendChat(event, 'heavy
 $('#quickModelSelect').addEventListener('change', (event) => {
   state.selectedNvidiaModel = event.target.value;
   if (state.selectedNvidiaModel) localStorage.setItem('orbit_nvidia_model', state.selectedNvidiaModel);
+});
+
+$('#heavyModelSelect').addEventListener('change', (event) => {
+  state.selectedHeavyModel = event.target.value;
+  if (state.selectedHeavyModel) localStorage.setItem('orbit_heavy_model', state.selectedHeavyModel);
 });
 
 $('#startAiBtn').addEventListener('click', async () => {
