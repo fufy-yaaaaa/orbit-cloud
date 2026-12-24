@@ -81,7 +81,9 @@ async function loadNvidiaModels() {
   try {
     const result = await api('/api/models');
     const models = Array.isArray(result.models) ? result.models : [];
-    if (!models.length) throw new Error('NVIDIA hat keine verfügbaren Modelle zurückgegeben.');
+    if (!models.length) {
+      throw new Error(result.message || 'Noch keine NVIDIA-Modelle erfolgreich getestet. Die erste tägliche Prüfung muss einmal gestartet werden.');
+    }
 
     state.nvidiaModels = models;
     const savedModel = localStorage.getItem('orbit_nvidia_model') || '';
@@ -94,7 +96,10 @@ async function loadNvidiaModels() {
     select.value = selected.id;
     state.selectedNvidiaModel = selected.id;
     select.disabled = false;
-    $('#quickModelStatus').textContent = `${models.length} NVIDIA-Modelle geladen`;
+    const checkedLabel = result.checkedAt
+      ? new Date(result.checkedAt).toLocaleString('de-AT', { dateStyle: 'short', timeStyle: 'short' })
+      : 'Prüfzeit unbekannt';
+    $('#quickModelStatus').textContent = `${models.length} geprüfte Modelle · ${checkedLabel}${result.stale ? ' · Check überfällig' : ''}`;
   } catch (error) {
     select.replaceChildren(new Option('Modellliste nicht verfügbar', ''));
     select.disabled = true;
