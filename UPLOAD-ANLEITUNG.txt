@@ -1,26 +1,37 @@
-ORBIT CLOUD – KOMPLETTES PROJEKT MIT NVIDIA-MODELLAUSWAHL
+ORBIT CLOUD – TÄGLICH GEPRÜFTE NVIDIA-MODELLE
 
 1. ZIP entpacken.
-2. Öffne dein GitHub-Repository: https://github.com/fufy-yaaaaa/orbit-cloud
-3. Lade den INHALT des Ordners orbit-cloud hoch (nicht den äußeren Ordner als Unterordner).
-4. Bestätige den Commit. Bestehende Dateien dürfen dabei ersetzt werden.
-5. Netlify ist mit dem Repository verbunden und sollte danach automatisch neu deployen.
-6. In Netlify müssen diese Variablen vorhanden sein:
+2. Öffne dein GitHub-Repository:
+   https://github.com/fufy-yaaaaa/orbit-cloud
+3. Lade den INHALT des Ordners orbit-cloud in das Hauptverzeichnis deines Repositorys hoch.
+   Nicht den äußeren Ordner als zusätzlichen Unterordner hochladen.
+4. Bestehende Dateien ersetzen und Commit bestätigen.
+5. Netlify sollte automatisch deployen. Warte, bis der Production-Deploy Published ist.
+6. Diese Netlify-Variablen müssen vorhanden bleiben:
    ADMIN_PASSWORD
-   SESSION_SECRET (mindestens 32 zufällige Zeichen)
+   SESSION_SECRET (mindestens 32 Zeichen)
    NVIDIA_API_KEY
-   KAGGLEUI_BASE_URL (nur wenn KaggleUI eingerichtet ist)
-   KAGGLEUI_API_KEY (nur wenn KaggleUI eingerichtet ist)
+   KAGGLEUI_BASE_URL (optional)
+   KAGGLEUI_API_KEY (optional)
    KAGGLE_NOTEBOOK_URL (optional)
-7. NVIDIA_MODEL ist nicht mehr erforderlich. Die Auswahl erfolgt im Quick-AI-Dashboard.
-8. Nach dem Upload in Netlify einen neuen Deploy starten, falls kein automatischer Deploy beginnt.
+7. Es ist KEINE neue Environment Variable nötig.
+8. Nach dem ersten erfolgreichen Deploy:
+   - Netlify öffnen → Functions
+   - Funktion "nvidia-model-check" auswählen
+   - "Run now" einmal ausführen
+   - Danach die Logs von "nvidia-model-check-background" prüfen.
+9. Ab dann startet die tägliche Prüfung automatisch um 03:17 UTC.
+   In Österreich ist das im Winter 04:17 Uhr und im Sommer 05:17 Uhr.
+10. Nach Abschluss der Prüfung Website neu laden. Im Quick-AI-Dropdown stehen nur Modelle,
+    die mit deinem NVIDIA_API_KEY einen echten Chat-Test bestanden haben.
 
-SICHERHEIT:
-- Keine echten API-Schlüssel oder Passwörter in GitHub hochladen.
-- Geheimnisse nur in Netlify unter Environment variables speichern.
-- Die NVIDIA-Liste wird dynamisch versucht abzurufen. Wenn das nicht möglich ist,
-  erscheint ein Fallback aus dem dokumentierten NVIDIA-Modellkatalog. Nicht jedes
-  Modell muss mit jedem API-Key verfügbar oder für Chat freigeschaltet sein.
-
-Projektname in Netlify: orbit-cloud-allin1
-GitHub-Repository: fufy-yaaaaa/orbit-cloud
+WICHTIG:
+- Keine API-Keys, Passwörter oder SESSION_SECRET in GitHub hochladen.
+- Jeder Modelltest sendet eine sehr kleine Anfrage (maximal 2 Ausgabetokens).
+  NVIDIA kann diese Anfragen auf Rate-Limits oder Kontingente anrechnen.
+- Modelle, die beim Test wegen Rate-Limit, Wartung oder Netzwerkfehler fehlschlagen,
+  werden bis zur nächsten täglichen Prüfung nicht angezeigt.
+- Der Hintergrundtest kann je nach Anzahl der Kandidaten und NVIDIA-Antwortzeiten
+  einige Minuten dauern.
+- Die tägliche Funktion startet automatisch; der erste Check muss einmal manuell
+  über Netlify Functions → nvidia-model-check → Run now gestartet werden.

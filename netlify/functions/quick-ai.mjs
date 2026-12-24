@@ -1,4 +1,5 @@
 import { json, methodNotAllowed, readJson, requireAuth, safeError, timeoutSignal } from '../lib/_shared.mjs';
+import { readVerifiedModels } from '../lib/nvidia-models.mjs';
 
 export default async (request) => {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
@@ -21,6 +22,19 @@ export default async (request) => {
     : (process.env.NVIDIA_MODEL || '').trim();
   if (!model || model.length > 200) {
     return json({ error: 'model_required', message: 'Bitte wähle zuerst ein NVIDIA-Modell aus.' }, 400);
+  }
+
+  try {
+    const verified = await readVerifiedModels();
+    if (!verified || !verified.models.some((entry) => entry.id === model)) {
+      return json({
+        error: 'model_not_verified',
+        message: 'Dieses Modell wurde beim letzten täglichen NVIDIA-Check nicht als verwendbar bestätigt. Bitte wähle ein Modell aus der aktuellen Liste.'
+      }, 400);
+    }
+  } catch (error) {
+    console.error('Could not validate selected NVIDIA model:', error);
+    return json({ error: 'model_validation_unavailable', message: 'Die geprüfte NVIDIA-Modellliste ist momentan nicht verfügbar.' }, 503);
   }
 
   try {

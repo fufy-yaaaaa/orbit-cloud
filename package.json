@@ -1,0 +1,10 @@
+{
+  "name": "orbit-cloud",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Orbit Cloud Netlify application",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
